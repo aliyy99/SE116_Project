@@ -1,7 +1,7 @@
 package com.objectville.model;
 
 public abstract class ServiceBuilding extends Cell {
-     protected static int radius;
+     protected int radius;
      public ServiceBuilding(int row,int col, int radius){
         super(row,col);
         this.radius = radius;

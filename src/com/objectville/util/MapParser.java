@@ -34,7 +34,7 @@ public class MapParser {
 
         switch (cType) {
             case 'H':
-            grid[r][c] = new Housing(r, c);
+            grid[r][c] = new House(r, c);
             break;
             case 'R':
                 grid[r][c] = new Road(r, c);

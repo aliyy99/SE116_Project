@@ -1,9 +1,6 @@
 package com.objectville.util;
 
-import com.objectville.model.Cell;
-import com.objectville.model.Road;
-import com.objectville.model.UtilityProvider;
-import com.objectville.model.Zones;
+import com.objectville.model.*;
 import com.objectville.simulation.Grid;
 
 import java.util.HashSet;
@@ -28,6 +25,15 @@ public class BFSUtility {
                 int given=Math.min(demand,remainingCapacity);
 
                 zone.receiveResource(resourceType,given);
+                if (zone instanceof House){
+                    System.out.println("House at ("+zone.getRow()+","+zone.getCol()+") received "+given+" "+resourceType.toLowerCase());
+                }
+                else if(zone instanceof Commercial){
+                    System.out.println("Commercial at ("+zone.getRow()+","+zone.getCol()+") received "+given+" "+resourceType.toLowerCase());
+                }
+                else{
+                    System.out.println("Industrial at ("+zone.getRow()+","+zone.getCol()+") received "+given+" "+resourceType.toLowerCase());
+                }
                 remainingCapacity-=given;
             }
             for(Cell neighbor:grid.getNeighbors(current.getRow(),current.getCol())){

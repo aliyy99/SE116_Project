@@ -11,11 +11,11 @@ public class SimulationEngine {
 
     public SimulationEngine(Grid grid) {
         this.grid = grid;
-        this.currentTick = 0;
+        this.currentTick = 1;
     }
     public void runSimulation(int tickCount) {
         for (int i = 0; i < tickCount; i++) {
-            System.out.println("Tick " + (currentTick + 1));
+            System.out.println("Tick " + (currentTick));
             executeTick();
             currentTick++;
         }
@@ -28,8 +28,7 @@ public class SimulationEngine {
             if (currentTick > 1) {
                 executeStep3_DistributeResources();
             }
-            executeStep4_UpdateLevels();
-            executeStep5_Accumulate();
+            executeStep4and5();
         }
 
         private void resetTransientStates () {
@@ -99,16 +98,29 @@ public class SimulationEngine {
             for(int c=0;c<grid.getColumns();c++){
                 Cell currentCell= grid.getCell(r,c);
 
-                if(currentCell instanceof PowerPlant){
-                    BFSUtility.distribute_utility(grid,(UtilityProvider) currentCell,"Electricity");
-                } else if (currentCell instanceof WaterStation) {
-                    BFSUtility.distribute_utility(grid,(UtilityProvider) currentCell,"Water");
-                }
-                else if(currentCell instanceof InternetHub){
+                if(currentCell instanceof InternetHub){
                     BFSUtility.distribute_utility(grid,(UtilityProvider) currentCell,"Internet" );
                 }
             }
         }
+            for(int r=0;r<grid.getRows();r++){
+                for(int c=0;c<grid.getColumns();c++){
+                    Cell currentCell= grid.getCell(r,c);
+
+                    if (currentCell instanceof WaterStation) {
+                        BFSUtility.distribute_utility(grid,(UtilityProvider) currentCell,"Water");
+                    }
+                }
+            }
+            for(int r=0;r<grid.getRows();r++){
+                for(int c=0;c<grid.getColumns();c++){
+                    Cell currentCell= grid.getCell(r,c);
+
+                    if(currentCell instanceof PowerPlant){
+                        BFSUtility.distribute_utility(grid,(UtilityProvider) currentCell,"Electricity");
+                    }
+                }
+            }
 
     }
 
@@ -116,7 +128,7 @@ public class SimulationEngine {
             ResourcePool.distributeResource(this.grid);
         }
 
-    private void executeStep4_UpdateLevels() {
+    private void executeStep4and5() {
         for (Cell[] row : grid.getCells()) {
             for (Cell cell : row) {
                 if (cell instanceof Zones) {
@@ -130,37 +142,26 @@ public class SimulationEngine {
                     else{
                         System.out.println(zone.getClass().getSimpleName() + " at (" + zone.getRow() + "," + zone.getCol() + ") levels down from " + oldLevel + " to " + newLevel);
                     }
-                }
-            }
-        }
-    }
-
-
-    private void executeStep5_Accumulate() {
-        for(Cell[] row : grid.getCells()){
-            for(Cell cell : row){
-                if(cell instanceof Zones){
-                    Zones zones = (Zones) cell;
-                    cell.accumulate();
+                    zone.accumulate();
                     int producedAmount = ((Zones) cell).getOutput();
-                    if(cell instanceof  Housing){
+                    if(zone instanceof House){
                         ResourcePool.addPopulation(producedAmount);
-                        System.out.println( "House at(" +zones.getRow() + "," + zones.getCol() +") generated " + producedAmount + " population");
+                        System.out.println( "House at(" +zone.getRow() + "," + zone.getCol() +") generated " + producedAmount + " population");
                     }
-                    else if (cell instanceof Industrial) {
+                    else if (zone instanceof Industrial) {
                         ResourcePool.addGoods(producedAmount);
-                        System.out.println( "Industrial  at (" + zones.getRow() + "," + zones.getCol() + ") generated " + producedAmount + " goods");
+                        System.out.println( "Industrial  at (" + zone.getRow() + "," + zone.getCol() + ") generated " + producedAmount + " goods");
                     }
-                    else if (cell instanceof Commercial) {
+                    else if (zone instanceof Commercial) {
                         ResourcePool.addLifestyle(producedAmount);
-                        System.out.println( "Commercial at (" + zones.getRow() + "," + zones.getCol() + ") generated " + producedAmount + " lifestyle");
+                        System.out.println( "Commercial at (" + zone.getRow() + "," + zone.getCol() + ") generated " + producedAmount + " lifestyle");
 
                     }
-
                 }
             }
         }
     }
+
 
 }
 

@@ -31,16 +31,16 @@ public class Grid {
     }
     public ArrayList<Cell> getNeighbors(int r,int c){
         ArrayList<Cell> neighbors=new ArrayList<>();
-        for(int i=-1;i<=1;i++){
-            for (int j=-1;j<=1;j++){
-                if(i==0 && j==0) continue;
-                int targetX=r+i;
-                int targetY=c+j;
+        int[][] directions={{-1,0},{0,1},{1,0},{0,-1}};
+
+        for(int[] direction:directions){
+                int targetX=r+direction[0];
+                int targetY=c+direction[1];
 
                 if(isValid(targetX,targetY)){
                     neighbors.add(cells[targetX][targetY]);
                 }
-            }
+
         }
         return neighbors;
     }

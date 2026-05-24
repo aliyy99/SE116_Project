@@ -1,10 +1,8 @@
 package com.objectville.model;
 
-import com.objectville.util.ResourcePool;
-
-public class Housing extends Zones {
+public class House extends Zones {
     private int producedPopulation;
-    public Housing(int row, int col) {
+    public House(int row, int col) {
         super(row, col);
     }
 
