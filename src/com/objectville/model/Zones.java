@@ -50,7 +50,7 @@ public abstract class Zones extends Cell{
     public void setHasHealth(boolean hasHealth) {
         this.hasHealth = hasHealth;
     }
-    public int getElectricty() {
+    public int getElectricity() {
         return electricity;
     }
 

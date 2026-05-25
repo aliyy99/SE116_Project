@@ -8,10 +8,10 @@ public class Grid {
     private Cell[][] cells;
     private int rows,columns;
 
-    public Grid( int rows, int columns) {
-        this.cells = new Cell[rows][columns];
-        this.rows = rows;
-        this.columns = columns;
+    public Grid(Cell[][] cells) {
+        this.cells = cells;
+        this.rows = cells.length;
+        this.columns = cells[0].length;
     }
 
     public int getRows() {
@@ -31,7 +31,7 @@ public class Grid {
     }
     public ArrayList<Cell> getNeighbors(int r,int c){
         ArrayList<Cell> neighbors=new ArrayList<>();
-        int[][] directions={{-1,0},{0,1},{1,0},{0,-1}};
+        int[][] directions={{1,0}, {0,1}, {-1,0}, {0,-1}};
 
         for(int[] direction:directions){
                 int targetX=r+direction[0];

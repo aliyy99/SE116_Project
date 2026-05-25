@@ -64,7 +64,7 @@ public class MapParser {
                 grid[r][c] = new School(r, c);
                 break;
             default:
-                grid[r][c] = new EmptyCells(r, c);
+                grid[r][c] = new Empty(r, c);
                 break;
         }
         }}

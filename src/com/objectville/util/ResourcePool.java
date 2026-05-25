@@ -66,20 +66,25 @@ public class ResourcePool {
         for(Cell[] cell : grid.getCells()){
             for(Cell cell2 : cell){
                 if(cell2 instanceof House){
-                    ((House) cell2).setReceivedLifestyle(lifestylePerZone);
-                    System.out.println("House at ("+cell2.getRow()+","+cell2.getCol()+") received "+lifestylePerZone+" lifestyle");
-
+                    if (lifestylePerZone > 0) {
+                        ((House) cell2).setReceivedLifestyle(lifestylePerZone);
+                        System.out.println("House at (" + cell2.getRow() + "," + cell2.getCol() + ") received " + lifestylePerZone + " lifestyle");
+                    }
                 }
                 else if(cell2 instanceof Commercial){
+                    if (populationPerZone > 0) {
+                        ((Commercial) cell2).setReceivedPopulation(populationPerZone);
+                        System.out.println("Commercial at (" + cell2.getRow() + "," + cell2.getCol() + ") received " + populationPerZone + " population");
+                    }
+                    if (goodsPerZone > 0) {
                     ((Commercial) cell2).setReceivedGoods(goodsPerZone);
-                    ((Commercial) cell2).setReceivedPopulation(populationPerZone);
-                    System.out.println("Commercial at ("+cell2.getRow()+","+cell2.getCol()+") received "+populationPerZone+" population");
                     System.out.println("Commercial at ("+cell2.getRow()+","+cell2.getCol()+") received "+goodsPerZone+" goods");
-                }
+                }}
                 else if(cell2 instanceof Industrial){
+                    if (populationPerZone > 0) {
                     ((Industrial) cell2).setReceivedPopulation(populationPerZone);
                     System.out.println("Industrial at ("+cell2.getRow()+","+cell2.getCol()+") received "+populationPerZone+" population");
-                }
+                }}
             }
         }
         reset();

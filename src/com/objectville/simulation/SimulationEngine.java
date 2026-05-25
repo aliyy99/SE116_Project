@@ -54,6 +54,7 @@ public class SimulationEngine {
         private void distributeHealth() {
             scanAndApplyService(Hospital.class);
     }
+
     private void scanAndApplyService(Class<? extends ServiceBuilding> serviceClass) {
         Cell[][] map = grid.getCells();
         int rows = map.length;
@@ -62,9 +63,7 @@ public class SimulationEngine {
         for (int r = 0; r < rows; r++) {
             for (int c = 0; c < cols; c++) {
                 if (serviceClass.isInstance(map[r][c])) {
-
                     ServiceBuilding service = (ServiceBuilding) map[r][c];
-
                     int radius = service.getRadius();
                     String label = service.getServiceType();
 
@@ -72,15 +71,17 @@ public class SimulationEngine {
                         for (int targetC = 0; targetC < cols; targetC++) {
                             Cell targetCell = map[targetR][targetC];
 
-                            if (targetCell instanceof Zones) {
+                            if (targetCell instanceof Zones && isWithinRange(r, c, targetR, targetC, radius)) {
 
-                                if (isWithinRange(r, c, targetR, targetC,radius)) {
                                     Zones zone = (Zones) targetCell;
-                                    applyServiceFlag(zone, service.getServiceType());
+                                boolean shouldApply = label.equals("security service")
+                                        || (zone instanceof House);
 
-                                    System.out.println(zone.getClass().getSimpleName() + " at ("+ targetR + "," + targetC +") received " + label);
-                                }
-                            }
+                                if (shouldApply) {
+                                    applyServiceFlag(zone, label);
+                                    System.out.println(zone.getClass().getSimpleName()
+                                            + " at (" + targetR + "," + targetC + ") received " + label);
+                                }}
                         }
                     }
                 }
@@ -134,34 +135,31 @@ public class SimulationEngine {
                 if (cell instanceof Zones) {
                     Zones zone = (Zones) cell;
                     int oldLevel = zone.getLevel();
+
                     zone.update();
-                    int newLevel = zone.getLevel();
-                    if (newLevel > oldLevel) {
-                        System.out.println(zone.getClass().getSimpleName() + " at (" + zone.getRow() + "," + zone.getCol() + ") levels up from " + oldLevel + " to " + newLevel);
-                    }
-                    else{
-                        System.out.println(zone.getClass().getSimpleName() + " at (" + zone.getRow() + "," + zone.getCol() + ") levels down from " + oldLevel + " to " + newLevel);
-                    }
+
                     zone.accumulate();
                     int producedAmount = ((Zones) cell).getOutput();
-                    if(zone instanceof House){
-                        ResourcePool.addPopulation(producedAmount);
-                        System.out.println( "House at(" +zone.getRow() + "," + zone.getCol() +") generated " + producedAmount + " population");
-                    }
-                    else if (zone instanceof Industrial) {
-                        ResourcePool.addGoods(producedAmount);
-                        System.out.println( "Industrial  at (" + zone.getRow() + "," + zone.getCol() + ") generated " + producedAmount + " goods");
-                    }
-                    else if (zone instanceof Commercial) {
-                        ResourcePool.addLifestyle(producedAmount);
-                        System.out.println( "Commercial at (" + zone.getRow() + "," + zone.getCol() + ") generated " + producedAmount + " lifestyle");
 
+                    if (zone instanceof House) {
+                        System.out.println("House at (" + zone.getRow() + "," + zone.getCol() + ") generated " + producedAmount + " population");
+                        ResourcePool.addPopulation(producedAmount);
+                    } else if (zone instanceof Industrial) {
+                        System.out.println("Industrial at (" + zone.getRow() + "," + zone.getCol() + ") generated " + producedAmount + " goods");
+                        ResourcePool.addGoods(producedAmount);
+                    } else if (zone instanceof Commercial) {
+                        System.out.println("Commercial at (" + zone.getRow() + "," + zone.getCol() + ") generated " + producedAmount + " lifestyle");
+                        ResourcePool.addLifestyle(producedAmount);
                     }
+                    int newLevel = zone.getLevel();
+                    if (newLevel != oldLevel) {
+                        String direction = (newLevel > oldLevel) ? "up" : "down";
+                        System.out.println(zone.getClass().getSimpleName() + " at (" + zone.getRow() + "," + zone.getCol() + ") levels " + direction + " from " + oldLevel + " to " + newLevel);
+                    } }
+
                 }
             }
         }
     }
 
-
-}
 

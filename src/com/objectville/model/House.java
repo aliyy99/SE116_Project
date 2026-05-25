@@ -32,8 +32,9 @@ public class House extends Zones {
         boolean level_2=level_1 && hasEducation && hasHealth && hasSecurity;
         boolean level_3=level_2 && receivedLifestyle>0;
 
-        if (electricity == 0 && water == 0 && internet == 0){
+        if (electricity == 0 || water == 0 || internet == 0){
             levelDown(true);
+            return;
         }
 
         switch(level){
@@ -75,7 +76,15 @@ public class House extends Zones {
     }
     @Override
     public int getUtilityDemand(String resourceType){
-        if (resourceType.equals("Electricity") || resourceType.equals("Water") || resourceType.equals("Internet")) return producedPopulation;
-        else return 0;
+        int target = Math.max(1, producedPopulation);
+
+        if (resourceType.equals("Electricity")) {
+            return Math.max(0, target - electricity);
+        } else if (resourceType.equals("Water")) {
+            return Math.max(0, target - water);
+        } else if (resourceType.equals("Internet")) {
+            return Math.max(0, target - internet);
+        }
+        return 0;
     }
 }
