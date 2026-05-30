@@ -31,7 +31,7 @@ public class Grid {
     }
     public ArrayList<Cell> getNeighbors(int r,int c){
         ArrayList<Cell> neighbors=new ArrayList<>();
-        int[][] directions={{1,0}, {0,1}, {-1,0}, {0,-1}};
+        int[][] directions={{-1,0}, {1,0}, {0,1}, {0,-1}};
 
         for(int[] direction:directions){
                 int targetX=r+direction[0];

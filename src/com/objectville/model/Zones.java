@@ -99,13 +99,13 @@ public abstract class Zones extends Cell{
         }
     }
     public void receiveResource(String resourceType,int resourceOfAmount){
-        if (resourceType.equals("Electricity")){
+        if (resourceType.equals("electricity")){
             electricity+=resourceOfAmount;
         }
-        else if(resourceType.equals("Water")){
+        else if(resourceType.equals("water")){
             water+=resourceOfAmount;
         }
-        else if (resourceType.equals("Internet")){
+        else if (resourceType.equals("internet")){
             internet+=resourceOfAmount;
         }
     }

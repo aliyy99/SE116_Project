@@ -13,6 +13,7 @@ public class SimulationEngine {
         this.grid = grid;
         this.currentTick = 1;
     }
+
     public void runSimulation(int tickCount) {
         for (int i = 0; i < tickCount; i++) {
             System.out.println("Tick " + (currentTick));
@@ -20,49 +21,41 @@ public class SimulationEngine {
             currentTick++;
         }
     }
-        private void executeTick() {
-            resetTransientStates();
-            executeStep1_Services();
-            executeStep2_Utilities();
 
-            if (currentTick > 1) {
-                executeStep3_DistributeResources();
-            }
-            executeStep4and5();
+    private void executeTick() {
+        resetTransientStates();
+        executeStep1_Services();
+        executeStep2_Utilities();
+
+        if (currentTick > 1) {
+            executeStep3_DistributeResources();
         }
+        executeStep4and5();
+    }
 
-        private void resetTransientStates () {
-            for (Cell[] row : grid.getCells()) {
-                for (Cell cell : row) {
-                    if (cell instanceof Zones) {
-                        ((Zones) cell).resetTickData();
-                    }
+    private void resetTransientStates() {
+        for (Cell[] row : grid.getCells()) {
+            for (Cell cell : row) {
+                if (cell instanceof Zones) {
+                    ((Zones) cell).resetTickData();
                 }
             }
         }
-        private void executeStep1_Services () {
-            distributeEducation();
-            distributeSecurity();
-            distributeHealth();
-        }
-        private void distributeEducation() {
-            scanAndApplyService(School.class);
-    }
-        private void distributeSecurity() {
-            scanAndApplyService(PoliceStation.class);
-    }
-        private void distributeHealth() {
-            scanAndApplyService(Hospital.class);
     }
 
-    private void scanAndApplyService(Class<? extends ServiceBuilding> serviceClass) {
+    private void executeStep1_Services() {
+        scanAndApplyService();
+    }
+
+
+    private void scanAndApplyService() {
         Cell[][] map = grid.getCells();
         int rows = map.length;
         int cols = map[0].length;
 
         for (int r = 0; r < rows; r++) {
             for (int c = 0; c < cols; c++) {
-                if (serviceClass.isInstance(map[r][c])) {
+                if (map[r][c] instanceof ServiceBuilding) {
                     ServiceBuilding service = (ServiceBuilding) map[r][c];
                     int radius = service.getRadius();
                     String label = service.getServiceType();
@@ -73,61 +66,50 @@ public class SimulationEngine {
 
                             if (targetCell instanceof Zones && isWithinRange(r, c, targetR, targetC, radius)) {
 
-                                    Zones zone = (Zones) targetCell;
-                                boolean shouldApply = label.equals("security service")
-                                        || (zone instanceof House);
-
-                                if (shouldApply) {
+                                Zones zone = (Zones) targetCell;
+                                boolean relevant=label.equals("security service") || (zone instanceof House);
+                                if(relevant){
                                     applyServiceFlag(zone, label);
-                                    System.out.println(zone.getClass().getSimpleName()
-                                            + " at (" + targetR + "," + targetC + ") received " + label);
-                                }}
+                                    System.out.println(zone.getClass().getSimpleName()+ " at (" + targetR + "," + targetC + ") received " + label);
+                                }
+                            }
                         }
                     }
                 }
             }
-        }}
-        private void applyServiceFlag(Zones zone, String serviceLabel) {
-            if (serviceLabel.equals("education service")) zone.setHasEducation(true);
-            else if (serviceLabel.equals("security service")) zone.setHasSecurity(true);
-            else if (serviceLabel.equals("health service")) zone.setHasHealth(true);
+        }
+    }
+
+    private void applyServiceFlag(Zones zone, String serviceLabel) {
+        if (serviceLabel.equals("education service")) zone.setHasEducation(true);
+        else if (serviceLabel.equals("security service")) zone.setHasSecurity(true);
+        else if (serviceLabel.equals("health service")) zone.setHasHealth(true);
+    }
+
+
+    private void executeStep2_Utilities() {
+        for (int r = 0; r < grid.getRows(); r++) {
+            for (int c = 0; c < grid.getColumns(); c++) {
+                Cell currentCell = grid.getCell(r, c);
+
+                if (currentCell instanceof InternetHub) {
+                    BFSUtility.distribute_utility(grid, (UtilityProvider) currentCell, "internet");
+                }
+                else if (currentCell instanceof WaterStation) {
+                    BFSUtility.distribute_utility(grid, (UtilityProvider) currentCell, "water");
+                }
+                else if (currentCell instanceof PowerPlant) {
+                    BFSUtility.distribute_utility(grid, (UtilityProvider) currentCell, "electricity");
+                }
+            }
         }
 
-
-        private void executeStep2_Utilities () {
-        for(int r=0;r<grid.getRows();r++){
-            for(int c=0;c<grid.getColumns();c++){
-                Cell currentCell= grid.getCell(r,c);
-
-                if(currentCell instanceof InternetHub){
-                    BFSUtility.distribute_utility(grid,(UtilityProvider) currentCell,"Internet" );
-                }
-            }
-        }
-            for(int r=0;r<grid.getRows();r++){
-                for(int c=0;c<grid.getColumns();c++){
-                    Cell currentCell= grid.getCell(r,c);
-
-                    if (currentCell instanceof WaterStation) {
-                        BFSUtility.distribute_utility(grid,(UtilityProvider) currentCell,"Water");
-                    }
-                }
-            }
-            for(int r=0;r<grid.getRows();r++){
-                for(int c=0;c<grid.getColumns();c++){
-                    Cell currentCell= grid.getCell(r,c);
-
-                    if(currentCell instanceof PowerPlant){
-                        BFSUtility.distribute_utility(grid,(UtilityProvider) currentCell,"Electricity");
-                    }
-                }
-            }
 
     }
 
-        private void executeStep3_DistributeResources () {
-            ResourcePool.distributeResource(this.grid);
-        }
+    private void executeStep3_DistributeResources() {
+        ResourcePool.distributeResource(this.grid);
+    }
 
     private void executeStep4and5() {
         for (Cell[] row : grid.getCells()) {
@@ -155,11 +137,12 @@ public class SimulationEngine {
                     if (newLevel != oldLevel) {
                         String direction = (newLevel > oldLevel) ? "up" : "down";
                         System.out.println(zone.getClass().getSimpleName() + " at (" + zone.getRow() + "," + zone.getCol() + ") levels " + direction + " from " + oldLevel + " to " + newLevel);
-                    } }
-
+                    }
                 }
+
             }
         }
     }
+}
 
 

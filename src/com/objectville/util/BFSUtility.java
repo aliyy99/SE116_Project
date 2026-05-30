@@ -27,11 +27,11 @@ public class BFSUtility {
                 if (given > 0) {
                     zone.receiveResource(resourceType, given);
                     if (zone instanceof House) {
-                        System.out.println("House at (" + zone.getRow() + "," + zone.getCol() + ") received " + given + " " + resourceType.toLowerCase());
+                        System.out.println("House at (" + zone.getRow() + "," + zone.getCol() + ") received " + given+" " + resourceType);
                     } else if (zone instanceof Commercial) {
-                        System.out.println("Commercial at (" + zone.getRow() + "," + zone.getCol() + ") received " + given + " " + resourceType.toLowerCase());
+                        System.out.println("Commercial at (" + zone.getRow() + "," + zone.getCol() + ") received " + given+" " + resourceType);
                     } else {
-                        System.out.println("Industrial at (" + zone.getRow() + "," + zone.getCol() + ") received " + given + " " + resourceType.toLowerCase());
+                        System.out.println("Industrial at (" + zone.getRow() + "," + zone.getCol() + ") received " + given+" " + resourceType);
                     }
                     remainingCapacity -= given;
                 }

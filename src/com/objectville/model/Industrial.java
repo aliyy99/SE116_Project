@@ -31,7 +31,7 @@ public class Industrial extends Zones{
 
     @Override
     public void update() {
-        boolean level_1=receivedPopulation>0 && electricity>0 && water>0;
+        boolean level_1= electricity>0 && water>0;
         boolean level_2=level_1 && hasSecurity;
         boolean level_3=level_2 && receivedPopulation>0;
 
@@ -45,7 +45,7 @@ public class Industrial extends Zones{
                 break;
             case 1:
                 if(level_2) levelUp();
-                else if(electricity==0 || water==0 || receivedPopulation==0) levelDown(false);
+                else if(electricity==0 || water==0) levelDown(false);
                 break;
             case 2:
                 if(level_3) levelUp();
@@ -81,9 +81,9 @@ public class Industrial extends Zones{
     public int getUtilityDemand(String resourceType){
         int target = Math.max(1, producedGoods);
 
-        if (resourceType.equals("Electricity")) {
+        if (resourceType.equals("electricity")) {
             return Math.max(0, target - electricity);
-        } else if (resourceType.equals("Water")) {
+        } else if (resourceType.equals("water")) {
             return Math.max(0, target - water);
         }
         return 0;

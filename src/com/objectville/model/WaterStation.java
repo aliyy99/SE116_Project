@@ -4,7 +4,7 @@ public class WaterStation extends UtilityProvider{
     private String resourceType;
     public WaterStation(int row,int col){
         super(row, col);
-        this.resourceType = "Water";
+        this.resourceType = "water";
     }
 
     public String getResourceType() {

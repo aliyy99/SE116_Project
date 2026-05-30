@@ -1,7 +1,7 @@
 package com.objectville.model;
 
 public abstract class Cell {
-    protected int row,col;
+    protected int row, col;
 
     public Cell(int row, int col) {
         this.row = row;
@@ -17,7 +17,9 @@ public abstract class Cell {
     }
 
     public abstract String getSymbol();
+
     public abstract void update();
+
     public abstract void accumulate();
 
 }

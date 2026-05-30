@@ -78,11 +78,11 @@ public class House extends Zones {
     public int getUtilityDemand(String resourceType){
         int target = Math.max(1, producedPopulation);
 
-        if (resourceType.equals("Electricity")) {
+        if (resourceType.equals("electricity")) {
             return Math.max(0, target - electricity);
-        } else if (resourceType.equals("Water")) {
+        } else if (resourceType.equals("water")) {
             return Math.max(0, target - water);
-        } else if (resourceType.equals("Internet")) {
+        } else if (resourceType.equals("internet")) {
             return Math.max(0, target - internet);
         }
         return 0;

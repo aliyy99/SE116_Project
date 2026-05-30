@@ -4,7 +4,7 @@ public class PowerPlant extends UtilityProvider{
     private String resourceType;
     public PowerPlant(int row,int col){
         super(row, col);
-        this.resourceType = "Electricity";
+        this.resourceType = "electricity";
     }
 
     public String getResourceType() {

@@ -4,7 +4,7 @@ public class InternetHub extends UtilityProvider{
     private String resourceType;
     public InternetHub(int row,int col){
         super(row, col);
-        this.resourceType = "Internet";
+        this.resourceType = "internet";
     }
 
     public String getResourceType() {
